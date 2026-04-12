@@ -1,0 +1,91 @@
+// internal/api/router.go
+// 路由定义模块
+// 注册所有API路由和中间件
+package api
+
+import (
+	"github.com/gin-gonic/gin"
+	"github.com/ledger-app/backend/internal/api/handler"
+	"github.com/ledger-app/backend/internal/api/middleware"
+)
+
+// SetupRouter 初始化路由
+// 注册所有API接口和中间件
+func SetupRouter() *gin.Engine {
+	// 创建Gin引擎
+	// Default包含Logger和Recovery中间件
+	r := gin.Default()
+
+	// 注册全局中间件
+	r.Use(middleware.CORS())  // 跨域处理
+
+	// 创建各模块处理器
+	userHandler := handler.NewUserHandler()
+	recordHandler := handler.NewRecordHandler()
+	categoryHandler := handler.NewCategoryHandler()
+	budgetHandler := handler.NewBudgetHandler()
+	statsHandler := handler.NewStatisticsHandler()
+
+	// API v1 路由组
+	v1 := r.Group("/api/v1")
+	{
+		// ========== 用户模块（公开接口）==========
+		user := v1.Group("/user")
+		{
+			user.POST("/register", userHandler.Register)  // 注册
+			user.POST("/login", userHandler.Login)        // 登录
+		}
+
+		// ========== 需要认证的接口 ==========
+		authenticated := v1.Group("")
+		authenticated.Use(middleware.Auth()) // 应用JWT认证中间件
+		{
+			// 用户模块（认证后）
+			userAuth := authenticated.Group("/user")
+			{
+				userAuth.POST("/logout", userHandler.Logout)         // 登出
+				userAuth.GET("/profile", userHandler.GetProfile)     // 获取用户信息
+				userAuth.PUT("/profile", userHandler.UpdateProfile)  // 更新用户信息
+			}
+
+			// 记录模块
+			record := authenticated.Group("/record")
+			{
+				record.POST("", recordHandler.Create)        // 创建记录
+				record.GET("", recordHandler.List)           // 获取记录列表
+				record.GET("/:id", recordHandler.Get)        // 获取单条记录
+				record.PUT("/:id", recordHandler.Update)     // 更新记录
+				record.DELETE("/:id", recordHandler.Delete)  // 删除记录
+				record.POST("/sync", recordHandler.Sync)     // 批量同步
+			}
+
+			// 分类模块
+			category := authenticated.Group("/category")
+			{
+				category.GET("", categoryHandler.GetAll)          // 获取所有分类
+				category.POST("", categoryHandler.Create)         // 创建自定义分类
+				category.PUT("/:id", categoryHandler.Update)      // 更新自定义分类
+				category.DELETE("/:id", categoryHandler.Delete)   // 删除自定义分类
+			}
+
+			// 预算模块
+			budget := authenticated.Group("/budget")
+			{
+				budget.POST("", budgetHandler.Create)        // 创建预算
+				budget.GET("", budgetHandler.List)           // 获取预算列表
+				budget.PUT("/:id", budgetHandler.Update)     // 更新预算
+				budget.DELETE("/:id", budgetHandler.Delete)  // 删除预算
+			}
+
+			// 统计模块
+			stats := authenticated.Group("/statistics")
+			{
+				stats.GET("/monthly", statsHandler.MonthlySummary)     // 月度汇总
+				stats.GET("/category", statsHandler.CategoryBreakdown) // 分类占比
+				stats.GET("/trend", statsHandler.Trend)                // 趋势数据
+			}
+		}
+	}
+
+	return r
+}

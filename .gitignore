@@ -1,0 +1,42 @@
+# Go编译产物
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+ledger-server
+
+# 测试二进制文件
+*.test
+
+# Go覆盖率报告
+*.out
+*.prof
+
+# 依赖目录
+vendor/
+
+# 配置文件（包含敏感信息）
+config/config.yaml
+
+# 日志文件
+logs/
+*.log
+
+# 部署包
+deploy/deploy-package.tar.gz
+deploy/ledger-server
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 临时文件
+tmp/
+*.tmp

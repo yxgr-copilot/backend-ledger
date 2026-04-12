@@ -1,0 +1,25 @@
+# ============================================================
+# docker-compose.yml - 本地开发环境编排
+# 用于本地启动后端服务
+# 数据库使用远程服务器的MySQL，此处只启动后端服务
+# ============================================================
+
+version: '3.8'
+
+services:
+  # 后端API服务
+  ledger-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: ledger-server
+    ports:
+      - "8080:8080"
+    volumes:
+      # 挂载配置文件（方便修改）
+      - ../config/config.yaml:/app/config/config.yaml
+      # 挂载日志目录
+      - ../logs:/app/logs
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai
