@@ -23,9 +23,12 @@ config/config.yaml
 logs/
 *.log
 
+# 编译产物
+build/
+tmp/
+
 # 部署包
 deploy/deploy-package.tar.gz
-deploy/ledger-server
 
 # IDE
 .idea/
