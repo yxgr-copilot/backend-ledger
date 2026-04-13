@@ -25,7 +25,16 @@ func NewBudgetHandler() *BudgetHandler {
 }
 
 // Create 创建预算
-// POST /api/v1/budget
+// @Summary      创建预算
+// @Description  创建按日/周/月的预算，支持总预算或按分类预算
+// @Tags         预算模块
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        body body model.BudgetCreateReq true "预算信息"
+// @Success      200 {object} response.Response{data=model.Budget} "创建成功"
+// @Failure      400 {object} response.Response "参数错误"
+// @Router       /budget [post]
 func (h *BudgetHandler) Create(c *gin.Context) {
 	userID := c.GetUint("userID")
 
@@ -45,7 +54,15 @@ func (h *BudgetHandler) Create(c *gin.Context) {
 }
 
 // List 获取预算列表
-// GET /api/v1/budget
+// @Summary      获取预算列表
+// @Description  获取用户的预算列表，包含已花费、剩余金额、预警状态
+// @Tags         预算模块
+// @Produce      json
+// @Security     BearerAuth
+// @Param        period_type query string false "周期类型 (daily/weekly/monthly)"
+// @Success      200 {object} response.Response "预算列表"
+// @Failure      401 {object} response.Response "未登录"
+// @Router       /budget [get]
 func (h *BudgetHandler) List(c *gin.Context) {
 	userID := c.GetUint("userID")
 
@@ -64,7 +81,17 @@ func (h *BudgetHandler) List(c *gin.Context) {
 }
 
 // Update 更新预算
-// PUT /api/v1/budget/:id
+// @Summary      更新预算
+// @Description  更新预算金额、预警阈值等
+// @Tags         预算模块
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id path int true "预算ID"
+// @Param        body body model.BudgetUpdateReq true "更新信息"
+// @Success      200 {object} response.Response "更新成功"
+// @Failure      400 {object} response.Response "参数错误"
+// @Router       /budget/{id} [put]
 func (h *BudgetHandler) Update(c *gin.Context) {
 	userID := c.GetUint("userID")
 
@@ -89,7 +116,15 @@ func (h *BudgetHandler) Update(c *gin.Context) {
 }
 
 // Delete 删除预算
-// DELETE /api/v1/budget/:id
+// @Summary      删除预算
+// @Description  根据ID删除预算
+// @Tags         预算模块
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id path int true "预算ID"
+// @Success      200 {object} response.Response "删除成功"
+// @Failure      400 {object} response.Response "删除失败"
+// @Router       /budget/{id} [delete]
 func (h *BudgetHandler) Delete(c *gin.Context) {
 	userID := c.GetUint("userID")
 

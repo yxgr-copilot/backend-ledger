@@ -23,7 +23,15 @@ func NewUserHandler() *UserHandler {
 }
 
 // Register 用户注册
-// POST /api/v1/user/register
+// @Summary      用户注册
+// @Description  通过邮箱注册新账号，注册成功返回Token
+// @Tags         用户模块
+// @Accept       json
+// @Produce      json
+// @Param        body body model.UserRegisterReq true "注册信息"
+// @Success      200 {object} response.Response{data=object{user_id=uint,token=string}} "注册成功"
+// @Failure      400 {object} response.Response "参数错误或邮箱已注册"
+// @Router       /user/register [post]
 func (h *UserHandler) Register(c *gin.Context) {
 	var req model.UserRegisterReq
 	// 绑定并验证请求参数
@@ -46,7 +54,15 @@ func (h *UserHandler) Register(c *gin.Context) {
 }
 
 // Login 用户登录
-// POST /api/v1/user/login
+// @Summary      用户登录
+// @Description  通过邮箱和密码登录，返回Token和VIP等级
+// @Tags         用户模块
+// @Accept       json
+// @Produce      json
+// @Param        body body model.UserLoginReq true "登录信息"
+// @Success      200 {object} response.Response{data=object{user_id=uint,token=string,vip_level=int8}} "登录成功"
+// @Failure      401 {object} response.Response "邮箱或密码错误"
+// @Router       /user/login [post]
 func (h *UserHandler) Login(c *gin.Context) {
 	var req model.UserLoginReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -68,15 +84,26 @@ func (h *UserHandler) Login(c *gin.Context) {
 }
 
 // Logout 用户登出
-// POST /api/v1/user/logout
-// 当前版本JWT无状态，登出仅由客户端删除Token
-// 后续引入Redis后可实现Token黑名单
+// @Summary      用户登出
+// @Description  登出当前账号（客户端删除Token即可）
+// @Tags         用户模块
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} response.Response "登出成功"
+// @Router       /user/logout [post]
 func (h *UserHandler) Logout(c *gin.Context) {
 	response.SuccessWithMsg(c, "已登出", nil)
 }
 
 // GetProfile 获取用户信息
-// GET /api/v1/user/profile
+// @Summary      获取用户信息
+// @Description  获取当前登录用户的详细信息
+// @Tags         用户模块
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200 {object} response.Response "用户信息"
+// @Failure      401 {object} response.Response "未登录"
+// @Router       /user/profile [get]
 func (h *UserHandler) GetProfile(c *gin.Context) {
 	// 从中间件获取用户ID
 	userID := c.GetUint("userID")
@@ -88,17 +115,26 @@ func (h *UserHandler) GetProfile(c *gin.Context) {
 	}
 
 	response.Success(c, gin.H{
-		"id":        user.ID,
-		"username":  user.Username,
-		"email":     user.Email,
+		"id":         user.ID,
+		"username":   user.Username,
+		"email":      user.Email,
 		"avatar_url": user.AvatarURL,
-		"vip_level": user.VipLevel,
+		"vip_level":  user.VipLevel,
 		"created_at": user.CreatedAt,
 	})
 }
 
 // UpdateProfile 更新用户信息
-// PUT /api/v1/user/profile
+// @Summary      更新用户信息
+// @Description  更新当前登录用户的昵称、头像等信息
+// @Tags         用户模块
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        body body model.UserUpdateReq true "更新信息"
+// @Success      200 {object} response.Response "更新成功"
+// @Failure      400 {object} response.Response "参数错误"
+// @Router       /user/profile [put]
 func (h *UserHandler) UpdateProfile(c *gin.Context) {
 	userID := c.GetUint("userID")
 

@@ -1,0 +1,1018 @@
+basePath: /api/v1
+definitions:
+  model.Budget:
+    properties:
+      alert:
+        description: 是否触发预警
+        type: boolean
+      alert_threshold:
+        description: 预警阈值百分比
+        type: integer
+      amount:
+        description: 预算金额
+        type: number
+      category_id:
+        description: 分类ID，NULL=总预算
+        type: integer
+      category_name:
+        description: 关联查询时填充的字段
+        type: string
+      created_at:
+        type: string
+      end_date:
+        description: 结束日期，NULL=永久
+        type: string
+      id:
+        description: 预算ID
+        type: integer
+      percentage:
+        description: 已用百分比
+        type: number
+      period_type:
+        description: 周期类型
+        type: string
+      remaining:
+        description: 剩余金额
+        type: number
+      spent:
+        description: 已花费金额
+        type: number
+      start_date:
+        description: 开始日期
+        type: string
+      status:
+        type: integer
+      updated_at:
+        type: string
+      user_id:
+        description: 所属用户
+        type: integer
+    type: object
+  model.BudgetCreateReq:
+    properties:
+      alert_threshold:
+        description: 预警阈值
+        maximum: 100
+        minimum: 1
+        type: integer
+      amount:
+        description: 预算金额
+        type: number
+      category_id:
+        description: 分类ID，NULL=总预算
+        type: integer
+      end_date:
+        description: 结束日期
+        type: string
+      period_type:
+        description: 周期类型
+        enum:
+        - daily
+        - weekly
+        - monthly
+        type: string
+      start_date:
+        description: 开始日期
+        type: string
+    required:
+    - amount
+    - period_type
+    - start_date
+    type: object
+  model.BudgetUpdateReq:
+    properties:
+      alert_threshold:
+        maximum: 100
+        minimum: 1
+        type: integer
+      amount:
+        type: number
+      end_date:
+        type: string
+    type: object
+  model.Category:
+    properties:
+      created_at:
+        type: string
+      icon:
+        description: 图标标识(SF Symbols名称)
+        type: string
+      id:
+        description: 分类ID
+        type: integer
+      is_default:
+        description: 是否系统预设
+        type: boolean
+      name:
+        description: 分类名称
+        type: string
+      sort_order:
+        description: 排序权重，越小越靠前
+        type: integer
+      status:
+        description: '状态: 0=禁用, 1=正常'
+        type: integer
+      type:
+        description: '类型: income=收入, expense=支出'
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        description: 用户ID，NULL表示系统预设
+        type: integer
+    type: object
+  model.CategoryCreateReq:
+    properties:
+      icon:
+        description: 图标标识
+        maxLength: 100
+        type: string
+      name:
+        description: 分类名称
+        maxLength: 50
+        type: string
+      type:
+        description: 类型
+        enum:
+        - income
+        - expense
+        type: string
+    required:
+    - icon
+    - name
+    - type
+    type: object
+  model.CategoryUpdateReq:
+    properties:
+      icon:
+        description: 图标标识
+        maxLength: 100
+        type: string
+      name:
+        description: 分类名称
+        maxLength: 50
+        type: string
+    type: object
+  model.Record:
+    properties:
+      amount:
+        description: 金额(正数)
+        type: number
+      category_icon:
+        description: 分类图标（查询时填充）
+        type: string
+      category_id:
+        description: 分类ID
+        type: integer
+      category_name:
+        description: 关联查询时自动填充的字段（不存入record表）
+        type: string
+      client_created_at:
+        description: 客户端创建时间(用于同步排序)
+        type: string
+      created_at:
+        type: string
+      id:
+        description: 记录ID
+        type: integer
+      ledger_id:
+        description: 所属账本(预留)
+        type: integer
+      note:
+        description: 备注
+        type: string
+      record_date:
+        description: 记录日期
+        type: string
+      status:
+        description: '状态: 0=删除, 1=正常'
+        type: integer
+      title:
+        description: 标题
+        type: string
+      type:
+        description: '类型: income=收入, expense=支出'
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        description: 所属用户
+        type: integer
+      uuid:
+        description: 客户端UUID，用于去重同步
+        type: string
+    type: object
+  model.RecordCreateReq:
+    properties:
+      amount:
+        description: 金额，必须大于0
+        type: number
+      category_id:
+        description: 分类ID
+        type: integer
+      note:
+        description: 备注
+        maxLength: 500
+        type: string
+      record_date:
+        description: 记录日期 YYYY-MM-DD
+        type: string
+      title:
+        description: 标题
+        maxLength: 100
+        type: string
+      type:
+        description: 类型
+        enum:
+        - income
+        - expense
+        type: string
+      uuid:
+        description: 客户端UUID
+        type: string
+    required:
+    - amount
+    - category_id
+    - record_date
+    - title
+    - type
+    - uuid
+    type: object
+  model.RecordSyncReq:
+    properties:
+      records:
+        description: 待同步的记录列表，最多100条
+        items:
+          $ref: '#/definitions/model.RecordCreateReq'
+        maxItems: 100
+        minItems: 1
+        type: array
+    required:
+    - records
+    type: object
+  model.RecordUpdateReq:
+    properties:
+      amount:
+        description: 金额
+        type: number
+      category_id:
+        description: 分类ID
+        type: integer
+      note:
+        description: 备注
+        maxLength: 500
+        type: string
+      record_date:
+        description: 记录日期
+        type: string
+      title:
+        description: 标题
+        maxLength: 100
+        type: string
+      type:
+        description: 类型
+        enum:
+        - income
+        - expense
+        type: string
+    type: object
+  model.UserLoginReq:
+    properties:
+      email:
+        description: 邮箱
+        type: string
+      password:
+        description: 密码
+        type: string
+      uuid:
+        description: 客户端UUID
+        type: string
+    required:
+    - email
+    - password
+    - uuid
+    type: object
+  model.UserRegisterReq:
+    properties:
+      email:
+        description: 邮箱
+        type: string
+      password:
+        description: 密码，6-32字符
+        maxLength: 32
+        minLength: 6
+        type: string
+      username:
+        description: 用户名，2-50字符
+        maxLength: 50
+        minLength: 2
+        type: string
+      uuid:
+        description: 客户端UUID
+        type: string
+    required:
+    - email
+    - password
+    - username
+    - uuid
+    type: object
+  model.UserUpdateReq:
+    properties:
+      avatar_url:
+        description: 头像URL
+        type: string
+      username:
+        description: 用户名
+        maxLength: 50
+        minLength: 2
+        type: string
+    type: object
+  response.Response:
+    properties:
+      code:
+        description: '业务状态码: 200=成功, 4xx=客户端错误, 5xx=服务端错误'
+        type: integer
+      data:
+        description: 业务数据，可为nil
+      message:
+        description: 提示信息
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: 记账应用后端服务，支持用户注册登录、记账记录同步、分类管理、预算设置、数据统计等功能。
+  title: Ledger App API
+  version: "1.0"
+paths:
+  /budget:
+    get:
+      description: 获取用户的预算列表，包含已花费、剩余金额、预警状态
+      parameters:
+      - description: 周期类型 (daily/weekly/monthly)
+        in: query
+        name: period_type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 预算列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取预算列表
+      tags:
+      - 预算模块
+    post:
+      consumes:
+      - application/json
+      description: 创建按日/周/月的预算，支持总预算或按分类预算
+      parameters:
+      - description: 预算信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.BudgetCreateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Budget'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建预算
+      tags:
+      - 预算模块
+  /budget/{id}:
+    delete:
+      description: 根据ID删除预算
+      parameters:
+      - description: 预算ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 删除失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除预算
+      tags:
+      - 预算模块
+    put:
+      consumes:
+      - application/json
+      description: 更新预算金额、预警阈值等
+      parameters:
+      - description: 预算ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.BudgetUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新预算
+      tags:
+      - 预算模块
+  /category:
+    get:
+      description: 获取所有分类（预设+用户自定义），按收入/支出分组返回
+      parameters:
+      - description: 类型筛选 (expense/income)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分类列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取分类列表
+      tags:
+      - 分类模块
+    post:
+      consumes:
+      - application/json
+      description: 创建用户自定义的收入或支出分类
+      parameters:
+      - description: 分类信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.CategoryCreateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Category'
+              type: object
+        "400":
+          description: 参数错误或名称重复
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建自定义分类
+      tags:
+      - 分类模块
+  /category/{id}:
+    delete:
+      description: 删除用户自定义分类（只能删除自己的，预设分类不可删除）
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 删除失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除自定义分类
+      tags:
+      - 分类模块
+    put:
+      consumes:
+      - application/json
+      description: 更新用户自定义分类的名称和图标（只能更新自己的）
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.CategoryUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新自定义分类
+      tags:
+      - 分类模块
+  /record:
+    get:
+      description: 分页查询记账记录，支持按类型、分类、日期范围筛选
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 类型 (expense/income)
+        in: query
+        name: type
+        type: string
+      - description: 分类ID
+        in: query
+        name: category_id
+        type: integer
+      - description: 开始日期 (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: 结束日期 (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 记录列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取记录列表
+      tags:
+      - 记录模块
+    post:
+      consumes:
+      - application/json
+      description: 创建一笔收入或支出记录
+      parameters:
+      - description: 记录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RecordCreateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Record'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建记账记录
+      tags:
+      - 记录模块
+  /record/{id}:
+    delete:
+      description: 根据ID软删除记账记录
+      parameters:
+      - description: 记录ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 删除失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除记账记录
+      tags:
+      - 记录模块
+    get:
+      description: 根据ID获取记账记录详情
+      parameters:
+      - description: 记录ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 查询成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Record'
+              type: object
+        "404":
+          description: 记录不存在
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取单条记录
+      tags:
+      - 记录模块
+    put:
+      consumes:
+      - application/json
+      description: 根据ID更新记账记录的部分字段
+      parameters:
+      - description: 记录ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RecordUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Record'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新记账记录
+      tags:
+      - 记录模块
+  /record/sync:
+    post:
+      consumes:
+      - application/json
+      description: 将iOS本地记录批量上传同步到服务端，根据UUID去重
+      parameters:
+      - description: 待同步的记录列表
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RecordSyncReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 同步结果
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 批量同步记录
+      tags:
+      - 记录模块
+  /statistics/category:
+    get:
+      description: 获取指定月份的分类支出/收入占比数据（用于饼图）
+      parameters:
+      - default: 2025
+        description: 年份
+        in: query
+        name: year
+        required: true
+        type: integer
+      - default: 1
+        description: 月份 (1-12)
+        in: query
+        name: month
+        required: true
+        type: integer
+      - default: expense
+        description: 类型 (expense/income)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分类占比数据
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 分类占比
+      tags:
+      - 统计模块
+  /statistics/monthly:
+    get:
+      description: 获取指定月份的收入、支出、结余等汇总数据
+      parameters:
+      - default: 2025
+        description: 年份
+        in: query
+        name: year
+        required: true
+        type: integer
+      - default: 1
+        description: 月份 (1-12)
+        in: query
+        name: month
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 月度汇总数据
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 月度汇总
+      tags:
+      - 统计模块
+  /statistics/trend:
+    get:
+      description: 获取年度收入/支出趋势数据（用于折线图）
+      parameters:
+      - default: 2025
+        description: 年份
+        in: query
+        name: year
+        required: true
+        type: integer
+      - default: expense
+        description: 类型 (expense/income)
+        in: query
+        name: type
+        type: string
+      - default: monthly
+        description: 粒度 (monthly/daily)
+        in: query
+        name: granularity
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 趋势数据
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 趋势数据
+      tags:
+      - 统计模块
+  /user/login:
+    post:
+      consumes:
+      - application/json
+      description: 通过邮箱和密码登录，返回Token和VIP等级
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UserLoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登录成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  properties:
+                    token:
+                      type: string
+                    user_id:
+                      type: integer
+                    vip_level:
+                      format: int32
+                      type: integer
+                  type: object
+              type: object
+        "401":
+          description: 邮箱或密码错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 用户登录
+      tags:
+      - 用户模块
+  /user/logout:
+    post:
+      description: 登出当前账号（客户端删除Token即可）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登出成功
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 用户登出
+      tags:
+      - 用户模块
+  /user/profile:
+    get:
+      description: 获取当前登录用户的详细信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户信息
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取用户信息
+      tags:
+      - 用户模块
+    put:
+      consumes:
+      - application/json
+      description: 更新当前登录用户的昵称、头像等信息
+      parameters:
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UserUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新用户信息
+      tags:
+      - 用户模块
+  /user/register:
+    post:
+      consumes:
+      - application/json
+      description: 通过邮箱注册新账号，注册成功返回Token
+      parameters:
+      - description: 注册信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.UserRegisterReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 注册成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  properties:
+                    token:
+                      type: string
+                    user_id:
+                      type: integer
+                  type: object
+              type: object
+        "400":
+          description: 参数错误或邮箱已注册
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 用户注册
+      tags:
+      - 用户模块
+securityDefinitions:
+  BearerAuth:
+    description: 'JWT Token，格式: Bearer {token}'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

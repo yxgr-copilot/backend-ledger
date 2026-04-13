@@ -1,6 +1,15 @@
 // cmd/server/main.go
 // 应用入口文件
 // 负责初始化配置、数据库、JWT等，启动HTTP服务
+// @title           Ledger App API
+// @version         1.0
+// @description     记账应用后端服务，支持用户注册登录、记账记录同步、分类管理、预算设置、数据统计等功能。
+// @host            localhost:8080
+// @BasePath        /api/v1
+// @securityDefinitions.apikey BearerAuth
+// @in              header
+// @name            Authorization
+// @description     JWT Token，格式: Bearer {token}
 package main
 
 import (

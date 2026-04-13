@@ -25,7 +25,15 @@ func NewCategoryHandler() *CategoryHandler {
 }
 
 // GetAll 获取所有分类
-// GET /api/v1/category
+// @Summary      获取分类列表
+// @Description  获取所有分类（预设+用户自定义），按收入/支出分组返回
+// @Tags         分类模块
+// @Produce      json
+// @Security     BearerAuth
+// @Param        type query string false "类型筛选 (expense/income)"
+// @Success      200 {object} response.Response "分类列表"
+// @Failure      401 {object} response.Response "未登录"
+// @Router       /category [get]
 func (h *CategoryHandler) GetAll(c *gin.Context) {
 	userID := c.GetUint("userID")
 
@@ -44,7 +52,16 @@ func (h *CategoryHandler) GetAll(c *gin.Context) {
 }
 
 // Create 创建自定义分类
-// POST /api/v1/category
+// @Summary      创建自定义分类
+// @Description  创建用户自定义的收入或支出分类
+// @Tags         分类模块
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        body body model.CategoryCreateReq true "分类信息"
+// @Success      200 {object} response.Response{data=model.Category} "创建成功"
+// @Failure      400 {object} response.Response "参数错误或名称重复"
+// @Router       /category [post]
 func (h *CategoryHandler) Create(c *gin.Context) {
 	userID := c.GetUint("userID")
 
@@ -64,7 +81,17 @@ func (h *CategoryHandler) Create(c *gin.Context) {
 }
 
 // Update 更新自定义分类
-// PUT /api/v1/category/:id
+// @Summary      更新自定义分类
+// @Description  更新用户自定义分类的名称和图标（只能更新自己的）
+// @Tags         分类模块
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id path int true "分类ID"
+// @Param        body body model.CategoryUpdateReq true "更新信息"
+// @Success      200 {object} response.Response "更新成功"
+// @Failure      400 {object} response.Response "参数错误"
+// @Router       /category/{id} [put]
 func (h *CategoryHandler) Update(c *gin.Context) {
 	userID := c.GetUint("userID")
 
@@ -89,7 +116,15 @@ func (h *CategoryHandler) Update(c *gin.Context) {
 }
 
 // Delete 删除自定义分类
-// DELETE /api/v1/category/:id
+// @Summary      删除自定义分类
+// @Description  删除用户自定义分类（只能删除自己的，预设分类不可删除）
+// @Tags         分类模块
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id path int true "分类ID"
+// @Success      200 {object} response.Response "删除成功"
+// @Failure      400 {object} response.Response "删除失败"
+// @Router       /category/{id} [delete]
 func (h *CategoryHandler) Delete(c *gin.Context) {
 	userID := c.GetUint("userID")
 

@@ -5,8 +5,11 @@ package api
 
 import (
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 	"github.com/ledger-app/backend/internal/api/handler"
 	"github.com/ledger-app/backend/internal/api/middleware"
+	_ "github.com/ledger-app/backend/docs" // swagger生成的docs包
 )
 
 // SetupRouter 初始化路由
@@ -17,7 +20,10 @@ func SetupRouter() *gin.Engine {
 	r := gin.Default()
 
 	// 注册全局中间件
-	r.Use(middleware.CORS())  // 跨域处理
+	r.Use(middleware.CORS()) // 跨域处理
+
+	// Swagger文档（仅debug模式启用）
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	// 创建各模块处理器
 	userHandler := handler.NewUserHandler()
