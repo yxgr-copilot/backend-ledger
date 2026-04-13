@@ -31,6 +31,7 @@ func SetupRouter() *gin.Engine {
 	categoryHandler := handler.NewCategoryHandler()
 	budgetHandler := handler.NewBudgetHandler()
 	statsHandler := handler.NewStatisticsHandler()
+	adminHandler := handler.NewAdminHandler() // 管理后台处理器
 
 	// API v1 路由组
 	v1 := r.Group("/api/v1")
@@ -86,10 +87,54 @@ func SetupRouter() *gin.Engine {
 			// 统计模块
 			stats := authenticated.Group("/statistics")
 			{
-				stats.GET("/monthly", statsHandler.MonthlySummary)     // 月度汇总
-				stats.GET("/category", statsHandler.CategoryBreakdown) // 分类占比
-				stats.GET("/trend", statsHandler.Trend)                // 趋势数据
+			stats.GET("/monthly", statsHandler.MonthlySummary)     // 月度汇总
+			stats.GET("/category", statsHandler.CategoryBreakdown) // 分类占比
+			stats.GET("/trend", statsHandler.Trend)                // 趋势数据
+		}
+
+		// ========== 管理后台接口（需要管理员认证）==========
+		admin := v1.Group("/admin")
+		{
+			// 管理员登录（不需要认证）
+			admin.POST("/login", adminHandler.Login)
+
+			// 需要管理员认证的接口
+			adminAuth := admin.Group("")
+			adminAuth.Use(middleware.AdminAuth())
+			{
+				// 管理员信息
+				adminAuth.GET("/profile", adminHandler.GetProfile)
+
+				// 数据大盘
+				adminAuth.GET("/dashboard", adminHandler.GetDashboard)
+				adminAuth.GET("/dashboard/trend", adminHandler.GetDashboardTrend)
+				adminAuth.GET("/dashboard/category", adminHandler.GetDashboardCategory)
+				adminAuth.GET("/dashboard/device", adminHandler.GetDashboardDevice)
+				adminAuth.GET("/dashboard/device/models", adminHandler.GetDeviceModels)
+
+				// 角色和权限
+				adminAuth.GET("/permission/list", adminHandler.GetPermissionList)
+				adminAuth.GET("/role/list", adminHandler.GetRoleList)
+				adminAuth.POST("/role", adminHandler.CreateRole)
+				adminAuth.PUT("/role/:id", adminHandler.UpdateRole)
+				adminAuth.DELETE("/role/:id", adminHandler.DeleteRole)
+
+				// 管理员管理
+				adminAuth.GET("/admin/list", adminHandler.GetAdminList)
+				adminAuth.POST("/admin", adminHandler.CreateAdmin)
+				adminAuth.PUT("/admin/:id", adminHandler.UpdateAdmin)
+				adminAuth.DELETE("/admin/:id", adminHandler.DeleteAdmin)
+
+				// 用户管理（管理后台视角）
+				// TODO: 后续补充 handler
+
+				// 记录管理（管理后台视角）
+				// TODO: 后续补充 handler
+
+				// 分类管理（管理后台视角）
+				// TODO: 后续补充 handler
 			}
+		}
 		}
 	}
 
