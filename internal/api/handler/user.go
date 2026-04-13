@@ -12,13 +12,15 @@ import (
 
 // UserHandler 用户处理器
 type UserHandler struct {
-	userService *service.UserService
+	userService   *service.UserService
+	deviceService *service.DeviceService
 }
 
 // NewUserHandler 创建用户处理器实例
 func NewUserHandler() *UserHandler {
 	return &UserHandler{
-		userService: service.NewUserService(),
+		userService:   service.NewUserService(),
+		deviceService: service.NewDeviceService(),
 	}
 }
 
@@ -45,6 +47,11 @@ func (h *UserHandler) Register(c *gin.Context) {
 	if err != nil {
 		response.BadRequest(c, err.Error())
 		return
+	}
+
+	// 关联设备（如果请求中包含UUID）
+	if req.UUID != "" {
+		h.deviceService.LinkUser(req.UUID, userID)
 	}
 
 	response.Success(c, gin.H{
@@ -74,6 +81,11 @@ func (h *UserHandler) Login(c *gin.Context) {
 	if err != nil {
 		response.Unauthorized(c, err.Error())
 		return
+	}
+
+	// 关联设备（如果请求中包含UUID）
+	if req.UUID != "" {
+		h.deviceService.LinkUser(req.UUID, userID)
 	}
 
 	response.Success(c, gin.H{

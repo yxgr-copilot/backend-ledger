@@ -32,6 +32,7 @@ func SetupRouter() *gin.Engine {
 	budgetHandler := handler.NewBudgetHandler()
 	statsHandler := handler.NewStatisticsHandler()
 	adminHandler := handler.NewAdminHandler() // 管理后台处理器
+	deviceHandler := handler.NewDeviceHandler() // 设备处理器
 
 	// API v1 路由组
 	v1 := r.Group("/api/v1")
@@ -41,6 +42,13 @@ func SetupRouter() *gin.Engine {
 		{
 			user.POST("/register", userHandler.Register)  // 注册
 			user.POST("/login", userHandler.Login)        // 登录
+		}
+
+		// ========== 设备接口（公开，客户端调用）==========
+		device := v1.Group("/device")
+		{
+			device.POST("/init", deviceHandler.Init)          // 设备初始化
+			device.POST("/heartbeat", deviceHandler.Heartbeat) // 心跳上报
 		}
 
 		// ========== 需要认证的接口 ==========
