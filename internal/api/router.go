@@ -33,6 +33,9 @@ func SetupRouter() *gin.Engine {
 	statsHandler := handler.NewStatisticsHandler()
 	adminHandler := handler.NewAdminHandler() // 管理后台处理器
 	deviceHandler := handler.NewDeviceHandler() // 设备处理器
+	adminUserHandler := handler.NewAdminUserHandler() // 管理后台用户管理
+	adminRecordHandler := handler.NewAdminRecordHandler() // 管理后台记录管理
+	adminCategoryHandler := handler.NewAdminCategoryHandler() // 管理后台分类管理
 
 	// API v1 路由组
 	v1 := r.Group("/api/v1")
@@ -133,14 +136,23 @@ func SetupRouter() *gin.Engine {
 				adminAuth.PUT("/admin/:id", adminHandler.UpdateAdmin)
 				adminAuth.DELETE("/admin/:id", adminHandler.DeleteAdmin)
 
-				// 用户管理（管理后台视角）
-				// TODO: 后续补充 handler
+				// 用户管理
+				adminAuth.GET("/user/list", adminUserHandler.GetList)
+				adminAuth.GET("/user/:id", adminUserHandler.GetDetail)
+				adminAuth.GET("/user/:id/records", adminUserHandler.GetRecords)
+				adminAuth.GET("/user/:id/categories", adminUserHandler.GetCustomCategories)
+				adminAuth.PUT("/user/:id/status", adminUserHandler.UpdateStatus)
+				adminAuth.DELETE("/user/:id", adminUserHandler.Delete)
 
-				// 记录管理（管理后台视角）
-				// TODO: 后续补充 handler
+				// 记录管理
+				adminAuth.GET("/record/list", adminRecordHandler.GetList)
+				adminAuth.DELETE("/record/:id", adminRecordHandler.Delete)
 
-				// 分类管理（管理后台视角）
-				// TODO: 后续补充 handler
+				// 分类管理
+				adminAuth.GET("/category/list", adminCategoryHandler.GetList)
+				adminAuth.POST("/category", adminCategoryHandler.Create)
+				adminAuth.PUT("/category/:id", adminCategoryHandler.Update)
+				adminAuth.DELETE("/category/:id", adminCategoryHandler.Delete)
 			}
 		}
 		}
