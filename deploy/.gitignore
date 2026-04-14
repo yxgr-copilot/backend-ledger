@@ -1,0 +1,3 @@
+# 忽略包含服务器信息的配置文件
+env.conf
+!env.conf.example

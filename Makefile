@@ -84,17 +84,15 @@ fmt:
 	@echo "✨ 格式化代码..."
 	go fmt ./...
 
-## deploy: 编译并打包部署包
-deploy: build-linux
-	@echo "📦 打包部署文件..."
-	@mkdir -p deploy/package
-	@cp $(BUILD_DIR)/$(APP_NAME)-linux deploy/package/$(APP_NAME)
-	@cp $(CONFIG) deploy/package/config.yaml
-	@cp deploy/docker-compose.yml deploy/package/
-	@cp deploy/Dockerfile deploy/package/
-	@cd deploy/package && tar -czf ../deploy-package.tar.gz *
-	@rm -rf deploy/package
-	@echo "✅ 部署包: deploy/deploy-package.tar.gz"
+## deploy: 编译并部署到服务器（需先填写 deploy/env.conf）
+deploy:
+	@if [ -z "$$(grep -v '^#' deploy/env.conf | grep DEPLOY_HOST | cut -d'"' -f2)" ]; then \
+		echo "❌ 请先填写 deploy/env.conf 中的 DEPLOY_HOST"; \
+		exit 1; \
+	fi
+	@echo "📦 开始部署..."
+	@chmod +x deploy/deploy.sh
+	@./deploy/deploy.sh
 
 ## install-air: 安装air热重载工具
 install-air:
