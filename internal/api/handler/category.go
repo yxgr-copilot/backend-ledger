@@ -35,14 +35,16 @@ func NewCategoryHandler() *CategoryHandler {
 // @Failure      401 {object} response.Response "未登录"
 // @Router       /category [get]
 func (h *CategoryHandler) GetAll(c *gin.Context) {
-	userID := c.GetUint("userID")
+	// 获取当前登录用户ID（未登录时为0）
+	userID, _ := c.Get("userID")
+	uid, _ := userID.(uint)
 
 	var categoryType *string
 	if t := c.Query("type"); t != "" {
 		categoryType = &t
 	}
 
-	result, err := h.categoryService.GetAll(userID, categoryType)
+	result, err := h.categoryService.GetAll(uid, categoryType)
 	if err != nil {
 		response.ServerError(c, "查询分类失败")
 		return

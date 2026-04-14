@@ -59,6 +59,12 @@ func SetupRouter() *gin.Engine {
 			device.POST("/heartbeat", deviceHandler.Heartbeat) // 心跳上报
 		}
 
+		// ========== 分类接口（公开，预设分类不需要登录）==========
+		categoryPublic := v1.Group("/category")
+		{
+			categoryPublic.GET("", categoryHandler.GetAll) // 获取分类列表
+		}
+
 		// ========== 需要认证的接口 ==========
 		authenticated := v1.Group("")
 		authenticated.Use(middleware.Auth()) // 应用JWT认证中间件
@@ -84,10 +90,9 @@ func SetupRouter() *gin.Engine {
 				record.POST("/sync", recordHandler.Sync)     // 批量同步
 			}
 
-			// 分类模块
+			// 分类模块（写操作需要登录）
 			category := authenticated.Group("/category")
 			{
-				category.GET("", categoryHandler.GetAll)          // 获取所有分类
 				category.POST("", categoryHandler.Create)         // 创建自定义分类
 				category.PUT("/:id", categoryHandler.Update)      // 更新自定义分类
 				category.DELETE("/:id", categoryHandler.Delete)   // 删除自定义分类
