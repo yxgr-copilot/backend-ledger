@@ -161,7 +161,9 @@ INSERT INTO permission (name, code, module, description) VALUES
 ('编辑角色',       'role:edit',        'role',      '编辑角色'),
 ('删除角色',       'role:delete',      'role',      '删除角色'),
 -- 操作日志
-('查看日志',       'log:view',         'log',       '查看操作日志');
+('查看日志',       'log:view',         'log',       '查看操作日志'),
+-- 设备管理
+('查看设备',       'device:view',      'device',    '查看设备列表');
 
 -- ============================================================
 -- 预设角色（5个）
