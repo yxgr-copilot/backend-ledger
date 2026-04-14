@@ -9,6 +9,7 @@ import "time"
 // 映射到MySQL的user表
 type User struct {
 	ID           uint       `gorm:"primaryKey;autoIncrement" json:"id"`                     // 用户ID，主键自增
+	UID          string     `gorm:"type:char(8);uniqueIndex;not null" json:"uid"`           // 业务UID（8位纯小写字母）
 	UUID         string     `gorm:"type:char(36);uniqueIndex;not null" json:"uuid"`         // 客户端UUID，用于未登录时的设备标识
 	Username     *string    `gorm:"type:varchar(50);uniqueIndex" json:"username"`           // 用户名，登录后才有，使用指针表示可为空
 	Email        *string    `gorm:"type:varchar(100);uniqueIndex" json:"email"`             // 邮箱，注册/登录使用

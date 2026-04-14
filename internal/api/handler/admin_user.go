@@ -31,34 +31,48 @@ func (h *AdminUserHandler) GetList(c *gin.Context) {
 	if page < 1 { page = 1 }
 	if size < 1 || size > 100 { size = 20 }
 
-	// 构建WHERE条件
-	args := []interface{}{}
-	where := "1=1"
-	if keyword != "" {
-		like := "%" + keyword + "%"
-		where += " AND (u.username LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.uuid LIKE ?)"
-		args = append(args, like, like, like, like)
-	}
-
 	// 统计总数
 	var total int64
-	database.DB.Raw("SELECT COUNT(*) FROM user u WHERE "+where, args...).Scan(&total)
+	whereClause := buildUserWhere(keyword)
+	var countArgs []interface{}
+	if keyword != "" {
+		like := "%" + keyword + "%"
+		countArgs = []interface{}{like, like, like, like}
+	}
+	database.DB.Raw("SELECT COUNT(*) FROM user u "+whereClause, countArgs...).Scan(&total)
 
 	// 查询列表（关联设备获取平台）
 	var items []map[string]interface{}
 	database.DB.Raw(`
-		SELECT u.id, u.username, u.email, u.phone, u.vip_level, u.status,
+		SELECT u.id, u.uid, u.username, u.email, u.phone, u.vip_level, u.status,
 		       COALESCE(GROUP_CONCAT(DISTINCT d.platform), '-') as device_platform,
 		       DATE_FORMAT(u.created_at, '%Y-%m-%d %H:%i') as created_at
 		FROM user u
 		LEFT JOIN device d ON d.user_id = u.id
-		WHERE `+where+`
+		`+buildUserWhere(keyword)+`
 		GROUP BY u.id
 		ORDER BY u.created_at DESC
 		LIMIT ? OFFSET ?
-	`, append(args, size, (page-1)*size)...).Scan(&items)
+	`, buildUserParams(keyword, size, (page-1)*size)...).Scan(&items)
 
 	response.Success(c, gin.H{"list": items, "total": total})
+}
+
+func buildUserWhere(keyword string) string {
+	if keyword == "" {
+		return "WHERE 1=1"
+	}
+	return "WHERE (u.username LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR u.uuid LIKE ?)"
+}
+
+func buildUserParams(keyword string, size, offset int) []interface{} {
+	params := []interface{}{}
+	if keyword != "" {
+		like := "%" + keyword + "%"
+		params = append(params, like, like, like, like)
+	}
+	params = append(params, size, offset)
+	return params
 }
 
 // GetDetail 用户详情

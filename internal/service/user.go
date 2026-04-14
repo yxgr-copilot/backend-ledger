@@ -9,6 +9,7 @@ import (
 
 	"github.com/ledger-app/backend/internal/model"
 	"github.com/ledger-app/backend/internal/pkg/jwt"
+	"github.com/ledger-app/backend/internal/pkg/utils"
 	"github.com/ledger-app/backend/internal/repository"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -45,8 +46,14 @@ func (s *UserService) Register(req *model.UserRegisterReq) (uint, string, error)
 	// 查找或创建用户（通过UUID）
 	user, err := s.userRepo.FindByUUID(req.UUID)
 	if err != nil {
-		// 用户不存在，创建新用户
-		user = &model.User{UUID: req.UUID}
+		// 用户不存在，创建新用户，自动生成UID
+		user = &model.User{
+			UUID: req.UUID,
+			UID:  utils.GenerateUID(),
+		}
+	} else if user.UID == "" {
+		// 已有用户但没有UID（旧数据），补上
+		user.UID = utils.GenerateUID()
 	}
 
 	// 更新用户信息
