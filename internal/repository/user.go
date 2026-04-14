@@ -43,6 +43,16 @@ func (r *UserRepository) FindByEmail(email string) (*model.User, error) {
 	return &user, nil
 }
 
+// FindByPhone 通过手机号查找用户
+func (r *UserRepository) FindByPhone(phone string) (*model.User, error) {
+	var user model.User
+	err := database.DB.Where("phone = ?", phone).First(&user).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
 // FindByID 通过ID查找用户
 func (r *UserRepository) FindByID(id uint) (*model.User, error) {
 	var user model.User

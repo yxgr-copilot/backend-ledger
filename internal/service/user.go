@@ -147,6 +147,118 @@ type UserRegisterReq = model.UserRegisterReq
 type UserLoginReq = model.UserLoginReq
 type UserUpdateReq = model.UserUpdateReq
 
+// RegisterByPhone 手机号注册
+func (s *UserService) RegisterByPhone(req *model.PhoneRegisterReq) (uint, string, error) {
+	// 检查手机号是否已注册
+	existing, _ := s.userRepo.FindByPhone(req.Phone)
+	if existing != nil && existing.Phone != nil {
+		return 0, "", errors.New("该手机号已注册")
+	}
+
+	// 哈希密码
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return 0, "", errors.New("密码加密失败")
+	}
+	passwordHash := string(hashedPassword)
+
+	// 查找或创建用户
+	user, err := s.userRepo.FindByUUID(req.UUID)
+	if err != nil {
+		user = &model.User{
+			UUID: req.UUID,
+			UID:  utils.GenerateUID(),
+		}
+	} else if user.UID == "" {
+		user.UID = utils.GenerateUID()
+	}
+
+	// 更新用户信息
+	phone := req.Phone
+	user.Username = &req.Username
+	user.Phone = &phone
+	user.PasswordHash = &passwordHash
+	user.Status = 1
+
+	if err := s.userRepo.Update(user); err != nil {
+		return 0, "", errors.New("注册失败")
+	}
+
+	token, err := jwt.GenerateToken(user.ID, req.Phone)
+	if err != nil {
+		return 0, "", errors.New("生成Token失败")
+	}
+
+	return user.ID, token, nil
+}
+
+// LoginByPhone 手机号密码登录
+func (s *UserService) LoginByPhone(req *model.PhoneLoginReq) (uint, int8, string, error) {
+	user, err := s.userRepo.FindByPhone(req.Phone)
+	if err != nil {
+		return 0, 0, "", errors.New("手机号或密码错误")
+	}
+
+	if user.PasswordHash == nil {
+		return 0, 0, "", errors.New("该账号未设置密码")
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(*user.PasswordHash), []byte(req.Password)); err != nil {
+		return 0, 0, "", errors.New("手机号或密码错误")
+	}
+	if user.Status != 1 {
+		return 0, 0, "", errors.New("账号已被禁用")
+	}
+
+	token, err := jwt.GenerateToken(user.ID, *user.Phone)
+	if err != nil {
+		return 0, 0, "", errors.New("生成Token失败")
+	}
+
+	return user.ID, user.VipLevel, token, nil
+}
+
+// LoginByPhoneNoPassword 手机号免密登录（验证码已验证通过）
+func (s *UserService) LoginByPhoneNoPassword(phone string) (uint, int8, string, error) {
+	user, err := s.userRepo.FindByPhone(phone)
+	if err != nil {
+		return 0, 0, "", errors.New("该手机号未注册")
+	}
+
+	if user.Status != 1 {
+		return 0, 0, "", errors.New("账号已被禁用")
+	}
+
+	token, err := jwt.GenerateToken(user.ID, *user.Phone)
+	if err != nil {
+		return 0, 0, "", errors.New("生成Token失败")
+	}
+
+	return user.ID, user.VipLevel, token, nil
+}
+
+// BindPhone 绑定手机号
+func (s *UserService) BindPhone(userID uint, phone string) error {
+	// 检查手机号是否已被其他用户绑定
+	existing, _ := s.userRepo.FindByPhone(phone)
+	if existing != nil && existing.ID != userID {
+		return errors.New("该手机号已被其他用户绑定")
+	}
+
+	phoneStr := phone
+	return s.userRepo.UpdateFields(userID, map[string]interface{}{"phone": phoneStr})
+}
+
+// BindEmail 绑定邮箱
+func (s *UserService) BindEmail(userID uint, email string) error {
+	existing, _ := s.userRepo.FindByEmail(email)
+	if existing != nil && existing.ID != userID {
+		return errors.New("该邮箱已被其他用户绑定")
+	}
+
+	emailStr := email
+	return s.userRepo.UpdateFields(userID, map[string]interface{}{"email": emailStr})
+}
+
 // 在model包中补充这些结构体
 func init() {
 	// 确保time包被使用（避免编译错误）

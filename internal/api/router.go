@@ -43,8 +43,12 @@ func SetupRouter() *gin.Engine {
 		// ========== 用户模块（公开接口）==========
 		user := v1.Group("/user")
 		{
-			user.POST("/register", userHandler.Register)  // 注册
-			user.POST("/login", userHandler.Login)        // 登录
+			user.POST("/register", userHandler.Register)        // 邮箱注册
+			user.POST("/login", userHandler.Login)              // 邮箱登录
+			user.POST("/register/phone", userHandler.RegisterByPhone) // 手机号注册
+			user.POST("/login/phone", userHandler.LoginByPhone)       // 手机号+密码登录
+			user.POST("/login/sms", userHandler.LoginBySMS)           // 手机号+验证码登录
+			user.POST("/sms/send", userHandler.SendSMS)               // 发送验证码
 		}
 
 		// ========== 设备接口（公开，客户端调用）==========
@@ -62,8 +66,10 @@ func SetupRouter() *gin.Engine {
 			userAuth := authenticated.Group("/user")
 			{
 				userAuth.POST("/logout", userHandler.Logout)         // 登出
-				userAuth.GET("/profile", userHandler.GetProfile)     // 获取用户信息
-				userAuth.PUT("/profile", userHandler.UpdateProfile)  // 更新用户信息
+			userAuth.GET("/profile", userHandler.GetProfile)     // 获取用户信息
+			userAuth.PUT("/profile", userHandler.UpdateProfile)  // 更新用户信息
+			userAuth.POST("/bind/phone", userHandler.BindPhone)  // 绑定手机号
+			userAuth.POST("/bind/email", userHandler.BindEmail)  // 绑定邮箱
 			}
 
 			// 记录模块

@@ -55,6 +55,23 @@ definitions:
       status:
         type: integer
     type: object
+  model.BindEmailReq:
+    properties:
+      email:
+        type: string
+    required:
+    - email
+    type: object
+  model.BindPhoneReq:
+    properties:
+      code:
+        type: string
+      phone:
+        type: string
+    required:
+    - code
+    - phone
+    type: object
   model.Budget:
     properties:
       alert:
@@ -236,6 +253,47 @@ definitions:
     - platform
     - uuid
     type: object
+  model.PhoneLoginReq:
+    properties:
+      password:
+        type: string
+      phone:
+        type: string
+      uuid:
+        type: string
+    required:
+    - password
+    - phone
+    - uuid
+    type: object
+  model.PhoneRegisterReq:
+    properties:
+      code:
+        description: 验证码
+        type: string
+      password:
+        description: 密码
+        maxLength: 32
+        minLength: 6
+        type: string
+      phone:
+        description: 手机号
+        type: string
+      username:
+        description: 用户名
+        maxLength: 50
+        minLength: 2
+        type: string
+      uuid:
+        description: 设备UUID
+        type: string
+    required:
+    - code
+    - password
+    - phone
+    - username
+    - uuid
+    type: object
   model.Record:
     properties:
       amount:
@@ -393,6 +451,26 @@ definitions:
         type: array
       status:
         type: integer
+    type: object
+  model.SendSmsReq:
+    properties:
+      phone:
+        type: string
+    required:
+    - phone
+    type: object
+  model.SmsLoginReq:
+    properties:
+      code:
+        type: string
+      phone:
+        type: string
+      uuid:
+        type: string
+    required:
+    - code
+    - phone
+    - uuid
     type: object
   model.UserLoginReq:
     properties:
@@ -1813,6 +1891,62 @@ paths:
       summary: 趋势数据
       tags:
       - 统计模块
+  /user/bind/email:
+    post:
+      consumes:
+      - application/json
+      description: 已登录用户绑定邮箱
+      parameters:
+      - description: 邮箱
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.BindEmailReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 绑定成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 绑定邮箱
+      tags:
+      - 用户模块
+  /user/bind/phone:
+    post:
+      consumes:
+      - application/json
+      description: 已登录用户绑定手机号
+      parameters:
+      - description: 手机号和验证码
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.BindPhoneReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 绑定成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 绑定手机号
+      tags:
+      - 用户模块
   /user/login:
     post:
       consumes:
@@ -1850,6 +1984,58 @@ paths:
           schema:
             $ref: '#/definitions/response.Response'
       summary: 用户登录
+      tags:
+      - 用户模块
+  /user/login/phone:
+    post:
+      consumes:
+      - application/json
+      description: 通过手机号和密码登录
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PhoneLoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登录成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 手机号或密码错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 手机号密码登录
+      tags:
+      - 用户模块
+  /user/login/sms:
+    post:
+      consumes:
+      - application/json
+      description: 通过手机号和短信验证码登录
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.SmsLoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登录成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 验证码错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 手机号验证码登录
       tags:
       - 用户模块
   /user/logout:
@@ -1947,6 +2133,58 @@ paths:
           schema:
             $ref: '#/definitions/response.Response'
       summary: 用户注册
+      tags:
+      - 用户模块
+  /user/register/phone:
+    post:
+      consumes:
+      - application/json
+      description: 通过手机号+验证码+密码注册新账号
+      parameters:
+      - description: 注册信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.PhoneRegisterReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 注册成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 手机号注册
+      tags:
+      - 用户模块
+  /user/sms/send:
+    post:
+      consumes:
+      - application/json
+      description: 向指定手机号发送验证码（开发阶段固定为123456）
+      parameters:
+      - description: 手机号
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.SendSmsReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 发送成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 发送短信验证码
       tags:
       - 用户模块
 securityDefinitions:
