@@ -1,5 +1,60 @@
 basePath: /api/v1
 definitions:
+  model.AdminCreateReq:
+    properties:
+      password:
+        maxLength: 32
+        minLength: 6
+        type: string
+      roles:
+        items:
+          type: integer
+        type: array
+      username:
+        maxLength: 50
+        minLength: 3
+        type: string
+    required:
+    - password
+    - roles
+    - username
+    type: object
+  model.AdminLoginReq:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  model.AdminLoginResp:
+    properties:
+      admin_id:
+        type: integer
+      permissions:
+        items:
+          type: string
+        type: array
+      roles:
+        items:
+          type: string
+        type: array
+      token:
+        type: string
+      username:
+        type: string
+    type: object
+  model.AdminUpdateReq:
+    properties:
+      roles:
+        items:
+          type: integer
+        type: array
+      status:
+        type: integer
+    type: object
   model.Budget:
     properties:
       alert:
@@ -153,6 +208,34 @@ definitions:
         maxLength: 50
         type: string
     type: object
+  model.DeviceHeartbeatReq:
+    properties:
+      uuid:
+        type: string
+    required:
+    - uuid
+    type: object
+  model.DeviceInitReq:
+    properties:
+      app_version:
+        description: 1.0.0
+        type: string
+      device_model:
+        description: iPhone 15 Pro / Galaxy S24
+        type: string
+      os_version:
+        description: iOS 18.2 / Android 14
+        type: string
+      platform:
+        description: ios/android/other
+        type: string
+      uuid:
+        description: 设备唯一标识
+        type: string
+    required:
+    - platform
+    - uuid
+    type: object
   model.Record:
     properties:
       amount:
@@ -276,6 +359,41 @@ definitions:
         - expense
         type: string
     type: object
+  model.RoleCreateReq:
+    properties:
+      code:
+        maxLength: 50
+        type: string
+      description:
+        maxLength: 200
+        type: string
+      name:
+        maxLength: 50
+        type: string
+      permissions:
+        items:
+          type: integer
+        type: array
+    required:
+    - code
+    - name
+    - permissions
+    type: object
+  model.RoleUpdateReq:
+    properties:
+      description:
+        maxLength: 200
+        type: string
+      name:
+        maxLength: 50
+        type: string
+      permissions:
+        items:
+          type: integer
+        type: array
+      status:
+        type: integer
+    type: object
   model.UserLoginReq:
     properties:
       email:
@@ -345,6 +463,776 @@ info:
   title: Ledger App API
   version: "1.0"
 paths:
+  /admin/admin:
+    post:
+      consumes:
+      - application/json
+      description: 创建新的管理员账号并分配角色
+      parameters:
+      - description: 管理员信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.AdminCreateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误或用户名已存在
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建管理员
+      tags:
+      - 管理员管理
+  /admin/admin/{id}:
+    delete:
+      description: 删除指定管理员账号
+      parameters:
+      - description: 管理员ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 删除失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除管理员
+      tags:
+      - 管理员管理
+    put:
+      consumes:
+      - application/json
+      description: 修改管理员的角色分配或状态
+      parameters:
+      - description: 管理员ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.AdminUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 编辑管理员
+      tags:
+      - 管理员管理
+  /admin/admin/list:
+    get:
+      description: 分页获取管理员列表，包含角色信息
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 管理员列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 管理员列表
+      tags:
+      - 管理员管理
+  /admin/category:
+    post:
+      consumes:
+      - application/json
+      description: 创建新的预设分类
+      parameters:
+      - description: 分类信息
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            icon:
+              type: string
+            name:
+              type: string
+            type:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建预设分类
+      tags:
+      - 分类管理
+  /admin/category/{id}:
+    delete:
+      description: 删除预设分类（如果有关联记录则禁止删除）
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 该分类下有记录，无法删除
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除分类
+      tags:
+      - 分类管理
+    put:
+      consumes:
+      - application/json
+      description: 修改分类名称、图标、排序
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            icon:
+              type: string
+            name:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 编辑分类
+      tags:
+      - 分类管理
+  /admin/category/list:
+    get:
+      description: 获取所有预设分类（按收入/支出筛选）
+      parameters:
+      - description: 类型筛选 (expense/income)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分类列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 预设分类列表
+      tags:
+      - 分类管理
+  /admin/dashboard:
+    get:
+      description: 获取总用户数、总记录数、收支汇总、设备统计等概览数据
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 概览数据
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 数据大盘概览
+      tags:
+      - 数据大盘
+  /admin/dashboard/category:
+    get:
+      description: 获取全局收入/支出分类占比数据（用于饼图）
+      parameters:
+      - default: expense
+        description: 类型 (expense/income)
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分类占比数据
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 分类占比
+      tags:
+      - 数据大盘
+  /admin/dashboard/device:
+    get:
+      description: 获取iOS/Android/其他平台的设备数量统计
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设备平台数据
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 设备平台分布
+      tags:
+      - 数据大盘
+  /admin/dashboard/device/models:
+    get:
+      description: 按平台筛选获取具体设备型号及数量
+      parameters:
+      - description: 平台 (ios/android/other)
+        in: query
+        name: platform
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设备型号列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 设备型号下钻
+      tags:
+      - 数据大盘
+  /admin/dashboard/trend:
+    get:
+      description: 获取近30天用户注册、记录数量、收支趋势数据
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 趋势数据
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 趋势数据
+      tags:
+      - 数据大盘
+  /admin/login:
+    post:
+      consumes:
+      - application/json
+      description: 通过用户名和密码登录管理后台，返回JWT Token
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.AdminLoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登录成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.AdminLoginResp'
+              type: object
+        "401":
+          description: 用户名或密码错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 管理员登录
+      tags:
+      - 管理员认证
+  /admin/permission/list:
+    get:
+      description: 获取所有权限，按模块分组
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 权限分组列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 权限列表
+      tags:
+      - 角色管理
+  /admin/profile:
+    get:
+      description: 获取当前登录管理员的信息、角色和权限列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 管理员信息
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.AdminLoginResp'
+              type: object
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取管理员信息
+      tags:
+      - 管理员认证
+  /admin/record/{id}:
+    delete:
+      description: 软删除记账记录（将status设为0）
+      parameters:
+      - description: 记录ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 删除失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除记录
+      tags:
+      - 记录管理
+  /admin/record/list:
+    get:
+      description: 分页获取所有用户的记账记录，支持类型/分类/日期/关键词筛选
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 类型 (expense/income)
+        in: query
+        name: type
+        type: string
+      - description: 标题关键词
+        in: query
+        name: keyword
+        type: string
+      - description: 开始日期 (YYYY-MM-DD)
+        in: query
+        name: start_date
+        type: string
+      - description: 结束日期 (YYYY-MM-DD)
+        in: query
+        name: end_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 记录列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 全局记录列表
+      tags:
+      - 记录管理
+  /admin/role:
+    post:
+      consumes:
+      - application/json
+      description: 创建自定义角色并分配权限
+      parameters:
+      - description: 角色信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RoleCreateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 创建成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建角色
+      tags:
+      - 角色管理
+  /admin/role/{id}:
+    delete:
+      description: 删除自定义角色（预设角色不可删除）
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 预设角色不可删除
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除角色
+      tags:
+      - 角色管理
+    put:
+      consumes:
+      - application/json
+      description: 修改角色名称、描述、权限（仅自定义角色）
+      parameters:
+      - description: 角色ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.RoleUpdateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 更新成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 编辑角色
+      tags:
+      - 角色管理
+  /admin/role/list:
+    get:
+      description: 获取所有角色，包含关联的权限ID
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 角色列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 角色列表
+      tags:
+      - 角色管理
+  /admin/user/{id}:
+    delete:
+      description: 删除用户及其所有关联数据（记录、预算、分类、设备等）
+      parameters:
+      - description: 用户ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 删除失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除用户
+      tags:
+      - 用户管理
+    get:
+      description: 获取用户详细信息和设备列表
+      parameters:
+      - description: 用户ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户详情
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: 用户不存在
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 用户详情
+      tags:
+      - 用户管理
+  /admin/user/{id}/categories:
+    get:
+      description: 获取指定用户的自定义分类列表
+      parameters:
+      - description: 用户ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分类列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 用户自定义分类
+      tags:
+      - 用户管理
+  /admin/user/{id}/records:
+    get:
+      description: 获取指定用户的记账记录
+      parameters:
+      - description: 用户ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 记录列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 用户记录列表
+      tags:
+      - 用户管理
+  /admin/user/{id}/status:
+    put:
+      consumes:
+      - application/json
+      description: 修改用户状态（0=禁用, 1=正常）
+      parameters:
+      - description: 用户ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 状态
+        in: body
+        name: body
+        required: true
+        schema:
+          properties:
+            status:
+              type: integer
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 禁用/启用用户
+      tags:
+      - 用户管理
+  /admin/user/list:
+    get:
+      description: 分页获取用户列表，支持关键词搜索，关联设备平台信息
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 搜索关键词（用户名/邮箱/手机号）
+        in: query
+        name: keyword
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 用户列表
+      tags:
+      - 用户管理
   /budget:
     get:
       description: 获取用户的预算列表，包含已花费、剩余金额、预警状态
@@ -571,6 +1459,58 @@ paths:
       summary: 更新自定义分类
       tags:
       - 分类模块
+  /device/heartbeat:
+    post:
+      consumes:
+      - application/json
+      description: 客户端定期调用，更新设备最后活跃时间
+      parameters:
+      - description: 设备UUID
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.DeviceHeartbeatReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 心跳成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 设备心跳上报
+      tags:
+      - 设备管理
+  /device/init:
+    post:
+      consumes:
+      - application/json
+      description: 客户端App启动时调用，上报设备信息创建或更新设备记录
+      parameters:
+      - description: 设备信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.DeviceInitReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 初始化成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 设备初始化
+      tags:
+      - 设备管理
   /record:
     get:
       description: 分页查询记账记录，支持按类型、分类、日期范围筛选
