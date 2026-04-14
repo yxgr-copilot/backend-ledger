@@ -13,8 +13,15 @@ CONFIG      := config/config.yaml
 
 # ========== 命令 ==========
 
-## run: 编译并运行服务
+## run: 编译并运行服务（端口占用时自动重启）
 run: build
+	@echo "🔍 检查端口 8080..."
+	@if lsof -ti:8080 > /dev/null 2>&1; then \
+		echo "⚠️  端口 8080 已被占用，正在停止旧进程..."; \
+		lsof -ti:8080 | xargs kill -9 2>/dev/null; \
+		sleep 1; \
+		echo "✅ 旧进程已停止"; \
+	fi
 	@echo "🚀 启动服务..."
 	./$(BUILD_DIR)/$(APP_NAME) -config $(CONFIG)
 
@@ -22,6 +29,16 @@ run: build
 dev:
 	@echo "🔧 开发模式启动..."
 	GOPROXY=https://goproxy.cn,direct go run $(MAIN_ENTRY)
+
+## restart: 仅重启服务（不重新编译）
+restart:
+	@if lsof -ti:8080 > /dev/null 2>&1; then \
+		echo "⚠️  停止旧进程..."; \
+		lsof -ti:8080 | xargs kill -9 2>/dev/null; \
+		sleep 1; \
+	fi
+	@echo "🚀 启动服务..."
+	./$(BUILD_DIR)/$(APP_NAME) -config $(CONFIG)
 
 ## build: 编译二进制文件
 build:
