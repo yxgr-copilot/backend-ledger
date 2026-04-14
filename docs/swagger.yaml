@@ -883,6 +883,44 @@ paths:
       summary: 趋势数据
       tags:
       - 数据大盘
+  /admin/device/list:
+    get:
+      description: 分页获取所有设备，支持平台/状态筛选和关键词搜索
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: 每页数量
+        in: query
+        name: size
+        type: integer
+      - description: 平台 (ios/android/other)
+        in: query
+        name: platform
+        type: string
+      - description: 搜索关键词（设备型号/UUID/用户名）
+        in: query
+        name: keyword
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设备列表
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未登录
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 设备列表
+      tags:
+      - 设备管理
   /admin/login:
     post:
       consumes:

@@ -36,6 +36,7 @@ func SetupRouter() *gin.Engine {
 	adminUserHandler := handler.NewAdminUserHandler() // 管理后台用户管理
 	adminRecordHandler := handler.NewAdminRecordHandler() // 管理后台记录管理
 	adminCategoryHandler := handler.NewAdminCategoryHandler() // 管理后台分类管理
+	adminDeviceHandler := handler.NewAdminDeviceHandler() // 管理后台设备管理
 
 	// API v1 路由组
 	v1 := r.Group("/api/v1")
@@ -159,6 +160,9 @@ func SetupRouter() *gin.Engine {
 				adminAuth.POST("/category", adminCategoryHandler.Create)
 				adminAuth.PUT("/category/:id", adminCategoryHandler.Update)
 				adminAuth.DELETE("/category/:id", adminCategoryHandler.Delete)
+
+				// 设备管理
+				adminAuth.GET("/device/list", adminDeviceHandler.GetList)
 			}
 		}
 		}
